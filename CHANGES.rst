@@ -4,7 +4,9 @@ Change log
 6.6 (unreleased)
 ----------------
 
-- Nothing changed yet.
+- ``ExtensionClass.get_include`` returns the path to be added to the C include
+  path when including header files in downstream C extensions, e.g. via
+  ``#include "ExtensionClass/ExtensionClass.h"``.
 
 
 6.5 (2026-10-16)
