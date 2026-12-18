@@ -357,3 +357,12 @@ try:
     from ._ExtensionClass import CAPI2  # noqa: F401 import unused
 except ModuleNotFoundError:  # pragma: no cover
     pass
+
+
+def get_include():
+    """Return path for our headers.
+
+    Downstream C extensions can add this path to the C include path when
+    compiling modules, e.g.: ``#include "ExtensionClass/ExtensionClass.h``
+    """
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

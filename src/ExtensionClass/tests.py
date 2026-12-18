@@ -12,12 +12,16 @@
 #
 ##############################################################################
 
-
+import pathlib
 import unittest
 from doctest import DocTestSuite
 
+import ExtensionClass as EC_module
 from ExtensionClass import Base
 from ExtensionClass import ExtensionClass
+
+
+EXTENSIONCLASS_FILE = pathlib.Path(EC_module.__file__)
 
 
 def print_dict(d):
@@ -1098,6 +1102,24 @@ class TestBasePy(TestBase):
     def _getExtensionClass(self):
         from ExtensionClass import ExtensionClassPy
         return ExtensionClassPy
+
+
+class Test_get_include(unittest.TestCase):
+
+    @staticmethod
+    def test_bare_path():
+        found = EC_module.get_include()
+
+        assert found == str(EXTENSIONCLASS_FILE.parent.parent)
+
+    @staticmethod
+    def test_ExtensionClass_h():
+        found = EC_module.get_include()
+
+        found_path = pathlib.Path(found)
+        ExtensionClass_h = found_path / "ExtensionClass" / "ExtensionClass.h"
+
+        assert ExtensionClass_h.is_file()
 
 
 def test_suite():
