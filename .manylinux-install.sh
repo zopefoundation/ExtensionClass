@@ -24,7 +24,11 @@ ls -ld /cache
 ls -ld /cache/pip
 
 # We need some libraries because we build wheels from scratch:
-yum -y install libffi-devel
+if command -v dnf >/dev/null 2>&1; then
+    dnf -y install libffi-devel
+else
+    yum -y install libffi-devel
+fi
 
 tox_env_map() {
     case $1 in
@@ -53,7 +57,7 @@ for PYBIN in /opt/python/*/bin; do
        [[ "${PYBIN}" == *"cp315/"* ]]  ; then
         "${PYBIN}/pip" install -e /io/
         "${PYBIN}/pip" wheel /io/ -w wheelhouse/
-        if [ `uname -m` == 'aarch64' ]; then
+        if [[ "$(uname -m)" == "aarch64" || "$(uname -m)" == "riscv64" ]]; then
           cd /io/
           ${PYBIN}/pip install tox
           TOXENV=$(tox_env_map "${PYBIN}")

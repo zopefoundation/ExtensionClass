@@ -4,7 +4,8 @@ Change log
 6.6 (unreleased)
 ----------------
 
-- Nothing changed yet.
+- Add support for automatically building and publishing Linux ``riscv64``
+  wheels.
 
 
 6.5 (2026-10-16)

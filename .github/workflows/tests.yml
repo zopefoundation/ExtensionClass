@@ -431,6 +431,9 @@ jobs:
           - os: ubuntu-24.04-arm
             image: manylinux2014_aarch64
             python-version: "3.13"
+          - os: ubuntu-latest
+            image: manylinux_2_39_riscv64
+            python-version: "3.13"
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -461,8 +464,14 @@ jobs:
       - name: Update pip
         run: python -m pip install -U pip
 
+      - name: Set up QEMU
+        if: matrix.image == 'manylinux_2_39_riscv64'
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: riscv64
+
       - name: Build ExtensionClass
-        if: matrix.image != 'manylinux2014_i686'
+        if: matrix.image != 'manylinux2014_i686' && matrix.image != 'manylinux_2_39_riscv64'
         # An alternate way to do this is to run the container directly with a uses:
         # and then the script runs inside it. That may work better with caching.
         # See https://github.com/pyca/bcrypt/blob/f6b5ee2eda76d077c531362ac65e16f045cf1f29/.github/workflows/wheel-builder.yml
@@ -478,6 +487,13 @@ jobs:
           # Docker 29.4.2 on ubuntu-26.04 blocks socketcall(2) which 32-bit
           # glibc needs for networking, so DNS fails inside the container.
           DOCKER_ARGS: --security-opt seccomp=unconfined
+        run: |
+          bash .manylinux.sh
+      - name: Build ExtensionClass (riscv64)
+        if: matrix.image == 'manylinux_2_39_riscv64'
+        env:
+          DOCKER_IMAGE: quay.io/pypa/${{ matrix.image }}
+          DOCKER_ARGS: --platform linux/riscv64
         run: |
           bash .manylinux.sh
 
